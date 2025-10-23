@@ -6,11 +6,11 @@ export default function Home() {
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
   const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.8]);
+  const [popupVideo, setPopupVideo] = useState(null);
+  const popupVideoRef = useRef(null);
 
-  // Mix of photos and videos for Ankita (replace these with her actual media)
-  // For videos, use {type: 'video', url: '...'}
-  // For images, use {type: 'image', url: '...'}
-  const ankitaPhotos = [
+  // Images for gallery section
+  const ankitaImages = [
     { type: 'image', url: "/images/ankita01.jpg" },
     { type: 'image', url: "/images/ankita02.jpg" },
     { type: 'image', url: "/images/ankita03.jpg" },
@@ -29,25 +29,77 @@ export default function Home() {
     { type: 'image', url: "/images/ankita16.jpg" },
     { type: 'image', url: "/images/ankita17.jpg" },
     { type: 'image', url: "/images/ankita18.jpg" },
-    { type: 'video', url: "/images/ankita19.mp4" }, // Example video 1
-    { type: 'video', url: "/images/ankita20.mp4" }, // Example video 2
-    { type: 'video', url: "/images/ankita21.mp4" }, // Example video 3
-    { type: 'video', url: "/images/ankita22.mp4" }, // Example video 4
-    { type: 'video', url: "/images/ankita23.mp4" }, // Example video 5
-    { type: 'video', url: "/images/ankita24.mp4" }, // Example video 6
-    { type: 'video', url: "/images/ankita25.mp4" }, // Example video 7
-    { type: 'video', url: "/images/ankita26.mp4" }, // Example video 8
-    { type: 'video', url: "/images/ankita27.mp4" }, // Example video 9
-    { type: 'video', url: "/images/ankita28.mp4" }, // Example video 10
-    { type: 'video', url: "/images/ankita29.mp4" }, // Example video 11
-    { type: 'video', url: "/images/ankita30.mp4" }, // Example video 12
+  ];
+
+  // Videos for carousel section
+  const ankitaVideos = [
+    { type: 'video', url: "/images/ankita19.mp4" },
+    { type: 'video', url: "/images/ankita20.mp4" },
+    { type: 'video', url: "/images/ankita21.mp4" },
+    { type: 'video', url: "/images/ankita22.mp4" },
+    { type: 'video', url: "/images/ankita23.mp4" },
+    { type: 'video', url: "/images/ankita24.mp4" },
+    { type: 'video', url: "/images/ankita25.mp4" },
+    { type: 'video', url: "/images/ankita26.mp4" },
+    { type: 'video', url: "/images/ankita27.mp4" },
+    { type: 'video', url: "/images/ankita28.mp4" },
+    { type: 'video', url: "/images/ankita29.mp4" },
+    { type: 'video', url: "/images/ankita30.mp4" },
   ];
 
   // For background image - first photo
-  const backgroundImage = ankitaPhotos[0].url;
+  const backgroundImage = ankitaImages[0].url;
+
+  const closePopup = () => {
+    setPopupVideo(null);
+    if (popupVideoRef.current) {
+      popupVideoRef.current.pause();
+      popupVideoRef.current.currentTime = 0;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-rose-50">
+      {/* Video Popup Modal */}
+      {popupVideo && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+          onClick={closePopup}
+        >
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.8, opacity: 0 }}
+            className="relative w-full max-w-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close button - visible on all devices */}
+            <button
+              onClick={closePopup}
+              className="absolute -top-14 right-0 md:-top-16 md:right-0 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white px-6 py-3 rounded-full transition-all duration-300 flex items-center gap-2 shadow-lg border border-white/20 z-10"
+            >
+              <span className="text-2xl">✕</span>
+              <span className="font-semibold">Close</span>
+            </button>
+            
+            {/* Video container with aspect ratio */}
+            <div className="relative bg-black rounded-2xl overflow-hidden shadow-2xl">
+              <video
+                ref={popupVideoRef}
+                src={popupVideo}
+                className="w-full h-auto max-h-[70vh] object-contain"
+                controls
+                autoPlay
+                playsInline
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
       {/* Hero Section with Background Image */}
       <motion.section 
         style={{ opacity, scale }}
@@ -194,14 +246,14 @@ export default function Home() {
             </p>
           </motion.div>
 
-          {/* Diamond Grid Gallery */}
+          {/* Diamond Grid Gallery - Images Only */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 max-w-5xl mx-auto">
-            {ankitaPhotos.map((media, index) => (
+            {ankitaImages.map((media, index) => (
               <DiamondMediaItem key={index} media={media} index={index} />
             ))}
           </div>
 
-          {/* Scrolling Diamond Carousel with Videos */}
+          {/* Scrolling Video Carousel */}
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -213,10 +265,10 @@ export default function Home() {
               More Precious Moments 💕
             </h4>
             <p className="text-center text-gray-600 mb-8 text-sm">
-              Hover or long-press to play videos ▶️
+              Click to play videos in full screen ▶️
             </p>
             
-            <div className="relative h-64 md:h-80 overflow-hidden">
+            <div className="relative h-80 md:h-96 overflow-hidden">
               {/* Scrolling container */}
               <motion.div
                 animate={{
@@ -226,14 +278,14 @@ export default function Home() {
                   x: {
                     repeat: Infinity,
                     repeatType: "loop",
-                    duration: 25,
+                    duration: 30,
                     ease: "linear",
                   },
                 }}
                 className="flex gap-8 absolute"
               >
-                {[...ankitaPhotos, ...ankitaPhotos].map((media, index) => (
-                  <CarouselMediaItem key={index} media={media} index={index} />
+                {[...ankitaVideos, ...ankitaVideos].map((media, index) => (
+                  <CarouselMediaItem key={index} media={media} index={index} onVideoClick={setPopupVideo} />
                 ))}
               </motion.div>
             </div>
@@ -632,50 +684,8 @@ export default function Home() {
   );
 }
 
-// Diamond Media Item Component (for grid gallery)
+// Diamond Media Item Component (for grid gallery - images only)
 function DiamondMediaItem({ media, index }) {
-  const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const longPressTimer = useRef(null);
-
-  const playVideo = () => {
-    if (media.type === 'video' && videoRef.current) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const pauseVideo = () => {
-    if (media.type === 'video' && videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0; // Reset video to start
-      setIsPlaying(false);
-    }
-  };
-
-  const handleMouseEnter = () => {
-    playVideo();
-  };
-
-  const handleMouseLeave = () => {
-    pauseVideo();
-  };
-
-  const handleTouchStart = () => {
-    if (media.type === 'video') {
-      longPressTimer.current = setTimeout(() => {
-        playVideo();
-      }, 300); // 300ms for long-press
-    }
-  };
-
-  const handleTouchEnd = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-    }
-    pauseVideo();
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.5, rotate: 45 }}
@@ -694,48 +704,17 @@ function DiamondMediaItem({ media, index }) {
       }}
       className="aspect-square relative group cursor-pointer"
       style={{ transformOrigin: "center" }}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd} // Handle cases where touch is interrupted
     >
       <div className="w-full h-full relative overflow-hidden shadow-2xl">
-        {media.type === 'video' ? (
-          <>
-            <video
-              ref={videoRef}
-              src={media.url}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
-              style={{
-                transform: "rotate(-45deg) scale(1.42)",
-                transformOrigin: "center",
-              }}
-              muted
-              loop
-              playsInline
-            />
-            {!isPlaying && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                <Play 
-                  className="w-12 h-12 text-white drop-shadow-lg" 
-                  fill="white"
-                  style={{ transform: "rotate(-45deg)" }}
-                />
-              </div>
-            )}
-          </>
-        ) : (
-          <img
-            src={media.url}
-            alt={`Ankita ${index + 1}`}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
-            style={{
-              transform: "rotate(-45deg) scale(1.42)",
-              transformOrigin: "center",
-            }}
-          />
-        )}
+        <img
+          src={media.url}
+          alt={`Ankita ${index + 1}`}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
+          style={{
+            transform: "rotate(-45deg) scale(1.42)",
+            transformOrigin: "center",
+          }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-pink-600/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -750,101 +729,51 @@ function DiamondMediaItem({ media, index }) {
   );
 }
 
-// Carousel Media Item Component (for scrolling carousel)
-function CarouselMediaItem({ media, index }) {
+// Carousel Media Item Component (for scrolling carousel - videos with auto-play)
+function CarouselMediaItem({ media, index, onVideoClick }) {
   const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const longPressTimer = useRef(null);
 
-  const playVideo = () => {
-    if (media.type === 'video' && videoRef.current) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const pauseVideo = () => {
-    if (media.type === 'video' && videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-      setIsPlaying(false);
-    }
-  };
-
-  const handleMouseEnter = () => {
-    playVideo();
-  };
-
-  const handleMouseLeave = () => {
-    pauseVideo();
-  };
-
-  const handleTouchStart = () => {
+  const handleClick = () => {
     if (media.type === 'video') {
-      longPressTimer.current = setTimeout(() => {
-        playVideo();
-      }, 300);
+      onVideoClick(media.url);
     }
-  };
-
-  const handleTouchEnd = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-    }
-    pauseVideo();
   };
 
   return (
     <motion.div
-      whileHover={{ scale: 1.15, rotate: 50, zIndex: 10 }}
-      className="w-48 h-48 md:w-56 md:h-56 flex-shrink-0 relative group cursor-pointer"
-      style={{
-        transform: "rotate(45deg)",
-        transformOrigin: "center",
-      }}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
+      whileHover={{ scale: 1.05, zIndex: 10 }}
+      className="w-64 h-72 md:w-72 md:h-80 flex-shrink-0 relative group cursor-pointer"
+      onClick={handleClick}
     >
-      <div className="w-full h-full relative overflow-hidden shadow-2xl">
+      <div className="w-full h-full relative overflow-hidden rounded-2xl shadow-2xl bg-gradient-to-br from-pink-100 to-purple-100">
         {media.type === 'video' ? (
           <>
             <video
               ref={videoRef}
               src={media.url}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
-              style={{
-                transform: "rotate(-45deg) scale(1.42)",
-                transformOrigin: "center",
-              }}
-              muted
+              className="w-full h-full object-cover"
+              autoPlay
               loop
+              muted
               playsInline
             />
-            {!isPlaying && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="bg-white/90 rounded-full p-4 shadow-lg">
                 <Play 
-                  className="w-8 h-8 text-white drop-shadow-lg" 
-                  fill="white"
-                  style={{ transform: "rotate(-45deg)" }}
+                  className="w-8 h-8 text-pink-600" 
+                  fill="currentColor"
                 />
               </div>
-            )}
+            </div>
           </>
         ) : (
           <img
             src={media.url}
             alt={`Ankita carousel ${index + 1}`}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-125"
-            style={{
-              transform: "rotate(-45deg) scale(1.42)",
-              transformOrigin: "center",
-            }}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-br from-pink-500/30 to-purple-500/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
       </div>
     </motion.div>
   );
